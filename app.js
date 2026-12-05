@@ -1115,6 +1115,26 @@ function syncActiveUi() {
   els.goHome.hidden = activeTab.url === CONFIG.homeUrl;
 }
 
+/* USFans se ve como escritorio aunque el panel sea estrecho (portátiles con escalado 150 %+):
+   si el hueco mide menos de FRAME_DESKTOP_W px, se pinta el iframe a ese ancho y se reduce con scale. */
+const FRAME_DESKTOP_W = 1200; /* FRAME-DESKTOP */
+function fitFrames() {
+  const w = els.frames.clientWidth, h = els.frames.clientHeight;
+  const on = window.innerWidth > 820 && w > 0 && w < FRAME_DESKTOP_W;
+  const k = on ? w / FRAME_DESKTOP_W : 1;
+  tabs.forEach(({ iframe }) => {
+    if (on) {
+      iframe.style.width = `${FRAME_DESKTOP_W}px`;
+      iframe.style.height = `${h / k}px`;
+      iframe.style.transform = `scale(${k})`;
+      iframe.style.transformOrigin = '0 0';
+    } else {
+      iframe.style.width = iframe.style.height = iframe.style.transform = iframe.style.transformOrigin = '';
+    }
+  });
+}
+new ResizeObserver(fitFrames).observe(els.frames);
+
 function createTab(url, title, { activate = true, lazy = false } = {}) {
   if (tabs.length >= CONFIG.maxTabs) {
     const oldest = tabs.find((t) => t !== activeTab);
@@ -1134,6 +1154,7 @@ function createTab(url, title, { activate = true, lazy = false } = {}) {
   else iframe.src = url;
   els.frames.insertBefore(iframe, els.frameLoading);
   tabs.push(tab);
+  fitFrames();
   if (activate) activateTab(tab);
   else renderTabs();
   return tab;
