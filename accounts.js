@@ -11,6 +11,9 @@ Object.assign(I18N.es, {
   loginSend: 'Enviar código',
   loginMarketing: 'Quiero recibir novedades y ofertas por correo (opcional)',
   loginPrivacy: 'Usamos tu correo solo para tu cuenta. Puedes borrarla cuando quieras.',
+  loginAge: 'Debes tener al menos 16 años (o la edad de consentimiento digital de tu país).',
+  legalPrivacy: 'Privacidad',
+  legalTerms: 'Términos',
   loginCodeTitle: 'Revisa tu correo',
   loginCodeText: 'Hemos enviado un código de 6 dígitos a {email}.',
   loginCode: 'Código de 6 dígitos',
@@ -44,6 +47,9 @@ Object.assign(I18N.en, {
   loginSend: 'Send code',
   loginMarketing: 'I’d like to receive news and offers by email (optional)',
   loginPrivacy: 'We only use your email for your account. You can delete it anytime.',
+  loginAge: 'You must be at least 16 (or the digital age of consent in your country).',
+  legalPrivacy: 'Privacy',
+  legalTerms: 'Terms',
   loginCodeTitle: 'Check your email',
   loginCodeText: 'We’ve sent a 6-digit code to {email}.',
   loginCode: '6-digit code',
@@ -77,6 +83,9 @@ Object.assign(I18N.pl, {
   loginSend: 'Wyślij kod',
   loginMarketing: 'Chcę otrzymywać nowości i oferty e-mailem (opcjonalnie)',
   loginPrivacy: 'Używamy Twojego e-maila tylko do konta. Możesz go usunąć w każdej chwili.',
+  loginAge: 'Musisz mieć co najmniej 16 lat (lub wiek zgody cyfrowej w Twoim kraju).',
+  legalPrivacy: 'Prywatność',
+  legalTerms: 'Warunki',
   loginCodeTitle: 'Sprawdź swoją skrzynkę',
   loginCodeText: 'Wysłaliśmy 6-cyfrowy kod na adres {email}.',
   loginCode: '6-cyfrowy kod',
@@ -260,7 +269,10 @@ const Accounts = (() => {
       el('div', { class: 'field' }, email),
       el('label', { class: 'check' }, marketing, el('span', { text: t('loginMarketing') })),
       captcha, err, send,
-      el('p', { class: 'modal-note', text: t('loginPrivacy') }));
+      el('p', { class: 'modal-note', text: t('loginPrivacy') }),
+      el('p', { class: 'modal-note' }, `${t('loginAge')} `,
+        el('a', { href: `${lang === 'es' ? '' : '/' + lang}/legal/privacy/`, target: '_blank', rel: 'noopener', text: t('legalPrivacy') }), ' · ',
+        el('a', { href: `${lang === 'es' ? '' : '/' + lang}/legal/terms/`, target: '_blank', rel: 'noopener', text: t('legalTerms') })));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       showErr(err, '');
