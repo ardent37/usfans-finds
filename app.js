@@ -2055,9 +2055,32 @@ function setupOffer() {
 async function init() {
   applySeoMeta();
   applyStaticTexts();
+  // Con el panel estrecho (menos de 3 columnas) el selector enseña solo el idioma elegido y se despliega al pulsarlo /* HEAD-COMPACT */
+  const langSw = document.querySelector('.lang-switch');
+  const closeLang = () => langSw.classList.remove('open');
   document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
-    b.onclick = () => setLanguage(b.dataset.lang);
+    b.onclick = (e) => {
+      if (els.app.classList.contains('head-compact') && b.getAttribute('aria-pressed') === 'true') {
+        e.stopPropagation();
+        const open = !langSw.classList.contains('open');
+        langSw.classList.toggle('open', open);
+        if (open) {
+          let n = 0;
+          langSw.querySelectorAll('[data-lang][aria-pressed="false"]').forEach((o) => o.style.setProperty('--i', n++));
+        }
+        return;
+      }
+      closeLang();
+      setLanguage(b.dataset.lang);
+    };
   });
+  document.addEventListener('click', (e) => { if (!langSw.contains(e.target)) closeLang(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLang(); });
+  const HEAD_COMPACT_W = 495;
+  new ResizeObserver(() => {
+    const compact = !isMobile() && document.getElementById('drawer').offsetWidth < HEAD_COMPACT_W;
+    if (compact !== els.app.classList.contains('head-compact')) { els.app.classList.toggle('head-compact', compact); closeLang(); }
+  }).observe(document.getElementById('drawer'));
   renderTools();
   setupResizer();
   setupUrlBar();
