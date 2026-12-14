@@ -1655,4 +1655,3 @@ body.modal-open { overflow: hidden; }
   color: var(--ink);
 }
 .app.head-compact .lang-switch.open button[aria-pressed="false"]:hover { background: var(--fill); }
-.app.head-compact .brand-logo { height: 20px; }
