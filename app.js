@@ -842,6 +842,25 @@ function renderCount() {
     + (CONFIG.dataUrl ? '' : t('sample'));
 }
 
+/* Miniaturas propias (480 px, WebP) de las fotos del catálogo: pesan ~18 KB en vez de ~300 KB. Si una falta, se usa la original. /* THUMBS */
+const THUMB_BASE = 'https://cnside-thumbs.ardentcone.workers.dev/t/';
+const THUMB_HOSTS = /^https?:\/\/(i\.postimg\.cc|si\.geilicdn\.com|iili\.io|cbu01\.alicdn\.com|images\.stockx\.com)\//;
+function thumbName(s) {   // cyrb53: el mismo nombre que calcula build_thumbs.py
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0, ch; i < s.length; i++) { ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+const thumbOf = (url) => (url && THUMB_HOSTS.test(url) ? `${THUMB_BASE}${thumbName(url)}.webp` : url);
+// Pone la miniatura y, si no existe o falla, vuelve a la foto original (y solo entonces se da por rota)
+function setThumb(img, url, onBroken) {
+  const t = thumbOf(url);
+  let tried = t === url;   // sin miniatura posible: solo hay la original
+  img.addEventListener('error', () => { if (!tried) { tried = true; img.src = url; } else if (onBroken) onBroken(); });
+  img.src = t;
+}
+
 function cardFor(p) {
   const a = document.createElement(p.soon ? 'div' : 'a');   /* GTA6-SOON: sin enlace */
   a.className = 'card' + (p.id === state.activeId ? ' active' : '');
@@ -860,8 +879,7 @@ function cardFor(p) {
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.alt = '';
-    img.src = p.image;
-    img.onerror = () => img.classList.add('broken');
+    setThumb(img, p.image, () => img.classList.add('broken'));
     thumb.appendChild(img);
   }
   if (p.soon) {

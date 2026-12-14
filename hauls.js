@@ -514,8 +514,8 @@ const Hauls = (() => {
     for (let i = 0; i < 4; i++) {
       const cell = el('span', { class: 'haul-cell' });
       if (images[i]) {
-        const img = el('img', { src: images[i], alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
-        img.onerror = () => img.remove();
+        const img = el('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+        if (typeof setThumb === 'function') setThumb(img, images[i], () => img.remove()); else { img.src = images[i]; img.onerror = () => img.remove(); }
         cell.append(img);
       }
       cover.append(cell);
